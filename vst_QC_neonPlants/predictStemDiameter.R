@@ -101,87 +101,6 @@ predictStemDiameter <- function(flaggedData) {
   
   
   
-  ### Identify greatest stemDiameter anomaly by comparing stemDiameter change rates, update estimatedDiamFlag to TRUE for detected rows
-  #--> Note: The flag_anomaly function iterates through and flags all anomalies > 3.5 cm/y within the group
-  #--> Note: This approach is robust when the anomalous row is either the first or last row in the group
-  # flaggedDF <- flaggedDF %>%
-  #   dplyr::group_by(individualID) %>%
-  #   dplyr::arrange(year, .by_group = TRUE) %>%
-  #   
-  #   dplyr::group_modify(~{
-  #     .x <- .x %>%
-  #       
-  #       #   For each record, calculate lag/lead rates of stemDiameter change compared to neighboring rows
-  #       dplyr::mutate(
-  #         rateBack = (stemDiameter - lag(stemDiameter)) / 
-  #           lubridate::time_length(estimatedDate - lag(estimatedDate), unit = "year"),
-  #         rateForward = (lead(stemDiameter) - stemDiameter) / 
-  #           lubridate::time_length(lead(estimatedDate) - estimatedDate, unit = "year")
-  #       )
-  #     
-  #     #   Calculate a "deviation" metric: determine how much adjacent rates differ; a high deviation suggests the current row is an outlier. For edge rows: use the available rate; for middle rows: use the deviation
-  #     .x <- .x %>%
-  #       dplyr::mutate(
-  #         rateDev = dplyr::case_when(
-  #           is.na(rateBack) & is.na(rateForward) ~ 0,
-  #           is.na(rateBack) ~ abs(rateForward),
-  #           is.na(rateForward) ~ abs(rateBack),
-  #           TRUE ~ abs(rateForward - rateBack)
-  #         )
-  #       )
-  #     
-  #     anomaly_idx <- which.max(.x$rateDev)
-  #     
-  #     .x %>%
-  #       dplyr::mutate(estimatedDiamFlag = row_number() == anomaly_idx,
-  #                     .after = "stemDiameter") %>%
-  #       dplyr::select(-"rateBack",
-  #                     -"rateForward",
-  #                     -"rateDev")
-  #   }) %>%
-  #   
-  #   dplyr::relocate("individualID", .before = "growthForm")
-  
-  ##  Define anomaly flagging function
-  # flag_anomalies <- function(df, threshold = 3.5) {
-  #   
-  #   repeat {
-  #     idx <- which(!df$estimatedDiamFlag)
-  #     if (length(idx) < 2) break
-  #     
-  #     d <- df[idx, ]
-  #     
-  #     rateOf <- function(x) {
-  #       yrs <- lubridate::time_length(x$estimatedDate - dplyr::lag(x$estimatedDate), unit = "year")
-  #       abs((x$stemDiameter - dplyr::lag(x$stemDiameter)) / yrs)
-  #     }
-  #     
-  #     absRate <- rateOf(d)
-  #     if (all(is.na(absRate)) || max(absRate, na.rm = TRUE) <= threshold) break
-  #     
-  #     #   Offending pair is (i - 1, i)
-  #     i <- which.max(absRate)
-  #     
-  #     #   Largest rate left after dropping a candidate; removal bridges the gap
-  #     worstAfterDrop <- function(drop) max(rateOf(d[-drop, ]), na.rm = TRUE)
-  #     
-  #     flagPos <- if (worstAfterDrop(i - 1) <= worstAfterDrop(i)) i - 1 else i
-  #     df$estimatedDiamFlag[idx[flagPos]] <- TRUE
-  #   }
-  #   
-  #   df
-  # } # end flag_anomalies function
-  
-  
-  ##  Flag anomalies
-  # flaggedDF <- flaggedDF %>%
-  #   dplyr::group_by(individualID) %>%
-  #   dplyr::arrange(year, .by_group = TRUE) %>%
-  #   dplyr::group_modify(~ flag_anomalies(.x, threshold = 3.5)) %>%
-  #   dplyr::relocate("individualID", .before = "growthForm")
-  
-  
-  
   ### Model predicted stemDiameter after omitting flagged stemDiameter rows
   flaggedDF <- flaggedDF %>%
     dplyr::group_by(individualID) %>%
@@ -203,7 +122,7 @@ predictStemDiameter <- function(flaggedData) {
   
   
   
-  ### Clean up columns for output and return data for estimatedDiamFlag == TRUE
+  ### Update estimatedDiamFlag for rows with predictedStemDiam, clean up columns for output and return data for estimatedDiamFlag == TRUE
   flaggedDF <- flaggedDF %>%
     dplyr::ungroup() %>%
     
