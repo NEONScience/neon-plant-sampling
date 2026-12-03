@@ -37,7 +37,7 @@ tempMap <- vstD01$vst_mappingandtagging %>% dplyr::filter(siteID == theSite)
 tempAI <- vstD01$vst_apparentindividual %>% dplyr::filter(siteID == theSite)
 tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, vst_apparentindividual = tempAI)
 
-prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
+prodOut <- estimateWoodProd(inputDataList = tempInput)
 
 #   Write out dupes identified by estimateWoodProd
 write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D01{theSite}.csv"), 
@@ -46,6 +46,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD01BART <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD01BART %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Only single correction per individualID
 
 
 ##  HARV site
@@ -64,6 +68,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD01HARV <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD01HARV %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Only single correction per individualID
 
 
 
@@ -89,6 +97,7 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD02BLAN <- predictStemDiameter(flaggedDF)
+#--> Zero corrected records
 
 
 ##  SCBI site
@@ -108,6 +117,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD02SCBI <- predictStemDiameter(flaggedDF)
 
+#   Count number of corrections per individualID
+corrCount <- corrD02SCBI %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Two corrections for NEON.PLA.D02.SCBI.02265, both look legit
+
 
 ##  SERC site
 theSite <- "SERC"
@@ -125,6 +138,11 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Check flagged output for corrections
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD02SERC <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD02SERC %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> 2 corrections for NEON.PLA.D02.SERC.05609, both look legit
+#--> 3 corrections for NEON.PLA.D02.SERC.05685
 
 
 

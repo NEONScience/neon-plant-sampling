@@ -95,9 +95,31 @@ predictStemDiameter <- function(flaggedData) {
     dplyr::group_by(individualID) %>%
     dplyr::arrange(year,
                    .by_group = TRUE) %>%
-    dplyr::filter(any(.data$incrementFlag == TRUE),
-                  any(!is.na(.data$measurementHeight)),
-                  (max(.data$measurementHeight, na.rm = TRUE) - min(.data$measurementHeight, na.rm = TRUE)) <= 20)
+    dplyr::filter(any(incrementFlag == TRUE),
+                  any(!is.na(measurementHeight)),
+                  (max(measurementHeight, na.rm = TRUE) - min(measurementHeight, na.rm = TRUE)) <= 20)
+  
+  
+  
+  ### Create more specific "diameterFlag" to identify the smallest set of stemDiameter values whose removal leaves no adjacent rate above 3.5 cm/year, keeping at least 3 points.
+  #--> Note: A max of 1 point can be flagged with 3 or 4 rows of input data; a max of 2 with ≥ 5 rows of input data when max_drop = 2
+  flaggedDF <- flaggedDF %>%
+    dplyr::group_by(individualID) %>%
+    dplyr::arrange(year,
+                   .by_group = TRUE) %>%
+    dplyr::group_modify(~ flagTimeseriesOutliers(df = .x,
+                                                 flag_col = "diameterFlag",
+                                                 combine = "intersect",
+                                                 max_drop = 2,
+                                                 min_keep = 3)) %>%
+    dplyr::relocate("diameterFlag", .before = "incrementFlag") %>%
+    dplyr::relocate("individualID", .before = "liveDeadStatus")
+  
+  
+  ##  Filter to individualID groups with any record having diameterFlag == TRUE
+  flaggedDF <- flaggedDF %>%
+    dplyr::group_by(individualID) %>%
+    dplyr::filter(any(diameterFlag == TRUE))
   
   
   
@@ -107,10 +129,12 @@ predictStemDiameter <- function(flaggedData) {
     dplyr::arrange(year, .by_group = TRUE) %>%
     
     dplyr::mutate(
-      modelInputStemDiameter = dplyr::if_else(incrementFlag == TRUE, NA_real_, stemDiameter),
+      modelInputStemDiameter = dplyr::if_else(diameterFlag == TRUE, NA_real_, stemDiameter),
+      estimatedYears = lubridate::decimal_date(estimatedDate),
       
       predictedDiam = tryCatch(
-        broom::augment(lm(.data$modelInputStemDiameter ~ .data$estimatedDate), 
+        broom::augment(lm(modelInputStemDiameter ~ estimatedYears,
+                          data = dplyr::pick(dplyr::everything())), 
                        newdata = dplyr::pick(dplyr::everything()))$.fitted,
         error = function(e) NA_real_
       ),
@@ -130,7 +154,7 @@ predictStemDiameter <- function(flaggedData) {
       
       estimatedDiamFlag = dplyr::replace_when(
         estimatedDiamFlag,
-        is.na(modelInputStemDiameter) & !is.na(predictedDiam) & incrementFlag == TRUE ~ TRUE
+        is.na(modelInputStemDiameter) & !is.na(predictedDiam) & diameterFlag == TRUE ~ TRUE
       )
       
     ) %>%
@@ -139,6 +163,7 @@ predictStemDiameter <- function(flaggedData) {
                   -"tempStemID",
                   -"tagStatus",
                   -"modelInputStemDiameter",
+                  -"estimatedYears",
                   -c("changedMeasurementLocation":"dataEntryRecordID")) %>%
     
     dplyr::filter(estimatedDiamFlag == TRUE)
