@@ -146,7 +146,7 @@ predictStemDiameter <- function(flaggedData) {
   
   
   
-  ### Update estimatedDiamFlag for rows with predictedStemDiam, clean up columns for output and return data for estimatedDiamFlag == TRUE
+  ### Update estimatedDiamFlag for rows with predictedStemDiam, clean up columns for output and return data for diameterFlag == TRUE
   flaggedDF <- flaggedDF %>%
     dplyr::ungroup() %>%
     
@@ -159,14 +159,17 @@ predictStemDiameter <- function(flaggedData) {
       
     ) %>%
     
+    dplyr::relocate("estimatedDiamFlag", .before = "incrementFlag") %>%
+    
     dplyr::select(-c("plotType":"totalSampledAreaTrees"),
                   -"tempStemID",
                   -"tagStatus",
                   -"modelInputStemDiameter",
                   -"estimatedYears",
-                  -c("changedMeasurementLocation":"dataEntryRecordID")) %>%
+                  -"recruitFlag",
+                  -c("changedMeasurementLocation":"dataEntryRecordID")) #%>%
     
-    dplyr::filter(estimatedDiamFlag == TRUE)
+    #dplyr::filter(diameterFlag == TRUE)
   
   return(flaggedDF)
   

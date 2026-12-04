@@ -49,7 +49,7 @@ corrD01BART <- predictStemDiameter(flaggedDF)
 
 #   Count number of corrections per individualID
 corrCount <- corrD01BART %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
-#--> Only single correction per individualID
+#--> Single correction per individualID
 
 
 ##  HARV site
@@ -141,8 +141,7 @@ corrD02SERC <- predictStemDiameter(flaggedDF)
 
 #   Count number of corrections per individualID
 corrCount <- corrD02SERC %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
-#--> 2 corrections for NEON.PLA.D02.SERC.05609, both look legit
-#--> 3 corrections for NEON.PLA.D02.SERC.05685
+#--> 2 corrections for NEON.PLA.D02.SERC.05685, both legit
 
 
 
@@ -189,6 +188,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD03JERC <- predictStemDiameter(flaggedDF)
 
+#   Count number of corrections per individualID
+corrCount <- corrD03JERC %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Single correction per individualID
+
 
 ##  OSBS site
 theSite <- "OSBS"
@@ -206,6 +209,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Check flagged output for corrections
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD03OSBS <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD03OSBS %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> NEON.PLA.D03.OSBS.02511 has two corrections, both legit
 
 
 
@@ -232,6 +239,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD04GUAN <- predictStemDiameter(flaggedDF)
 
+#   Count number of corrections per individualID
+corrCount <- corrD04GUAN %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Single correction per individualID
+
 
 ##  LAJA site
 theSite <- "LAJA"
@@ -251,6 +262,7 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD04LAJA <- predictStemDiameter(flaggedDF)
+#--> Single corrected individualID, legit
 
 
 
@@ -277,6 +289,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD05STEI <- predictStemDiameter(flaggedDF)
 
+#   Count number of corrections per individualID
+corrCount <- corrD05STEI %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Single correction per individualID
+
 
 ##  TREE site
 theSite <- "TREE"
@@ -295,6 +311,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD05TREE <- predictStemDiameter(flaggedDF)
 
+#   Count number of corrections per individualID
+corrCount <- corrD05TREE %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> NEON.PLA.D05.TREE.00047 with 2 corrections, both legit
+
 
 ##  UNDE site
 theSite <- "UNDE"
@@ -312,6 +332,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD05UNDE <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD05UNDE %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Single correction per individualID
 
 
 
@@ -349,6 +373,7 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD06KONZ <- predictStemDiameter(flaggedDF)
+#--> Single individualID corrected; very ambiguous whether point 1 or 2 should be corrected, algorithm chose 1
 
 
 ##  UKFS site
@@ -367,6 +392,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD06UKFS <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD06UKFS %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> NEON.PLA.D06.UKFS.02447 has 2 corrections, both legit
 
 
 
@@ -393,6 +422,9 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD07GRSM <- predictStemDiameter(flaggedDF)
 
+#   Count number of corrections per individualID
+corrCount <- corrD07GRSM %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Single correction per individualID
 
 
 ##  MLBS site
@@ -412,6 +444,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD07MLBS <- predictStemDiameter(flaggedDF)
 
+#   Count number of corrections per individualID
+corrCount <- corrD07MLBS %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Single correction per individualID
+
 
 ##  ORNL site
 theSite <- "ORNL"
@@ -429,6 +465,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD07ORNL <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD07ORNL %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> NEON.PLA.D07.ORNL.03000 has 2 corrections, both legit
 
 
 
@@ -454,6 +494,10 @@ write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_tre
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD08DELA <- predictStemDiameter(flaggedDF)
+#--> NEON.PLA.D08.DELA.04947 only flagged at 61.6 cm; relatively low initial measurement combined with high year 2 measurement means year 2 not flagged
+#--> Generally the updated approach is slightly more conservative than just looking at rates alone
+
+#--> Begin again running all data through most recent iteration of flagTimeseriesOutliers
 
 
 ##  LENO site
