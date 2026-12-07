@@ -10,15 +10,15 @@
 #'    - \strong{Rate check.} An adjacent pair of points is steep when \code{abs(diff(value)) / diff(time) >= threshold}. Both endpoints of a steep step are marked. Each point also receives a \code{rate_ratio}, the steepest adjacent step divided by \code{threshold}.
 #'    - \strong{Outlier check.} The method depends on the number of usable rows \code{m}.
 #'        - \strong{Small samples} (\code{m < min_rows_full}). A robust line is not used, because with few points trimming is not meaningful. Instead, each point's \code{outlier_ratio} is the smallest pairwise ratio to any other usable point, where the pairwise ratio is the absolute value difference divided by the product of the time gap and \code{threshold}. A point is an outlier only when it is steep relative to every other point. With fewer than three rows, no point is flagged, because two points cannot show which one is anomalous.
-#'        - \strong{Full samples} (\code{m >= min_rows_full}). The function fits a least trimmed squares line by exhaustive enumeration over subsets of size \code{h}, using all subsets when there are at most \code{max_subsets} and a random sample of subsets otherwise. The line is refit by ordinary least squares on the retained points. The value of \code{h} is either \code{m - 1} (one drop) or \code{m - 2} (two drops), as described below. The \code{outlier_ratio} is \code{deviation / tolerance}, where \code{deviation} is the absolute residual from the refit line.
+#'        - \strong{Full samples} (\code{m >= min_rows_full}). The function fits a least trimmed squares line by exhaustive enumeration over subsets of size \code{h}, using all subsets when there are at most \code{max_subsets} and a random sample of subsets otherwise. The line is refit by ordinary least squares on the retained points. The baseline fit uses \code{max(min_keep, m - min(1, max_drop))} points; when possible, it is compared with a fit using \code{max(min_keep, m - max_drop)} points. The \code{outlier_ratio} is \code{deviation / tolerance}, where \code{deviation} is the absolute residual from the refit line.
 #'
-#' For the full-sample branch, the one-drop and two-drop rules are compared by leave-one-out (LOO) prediction. Each usable point is held out in turn and predicted from a fit on the others, with each rule's \code{h} applied to the training rows. The two-drop rule is accepted only if its median absolute LOO error is less than \code{(1 - delta)} times the one-drop median. Otherwise the one-drop rule is used. When \code{m - 2} would not be smaller than \code{m - 1} after applying \code{min_keep}, only the one-drop rule is considered.
+#' For the full-sample branch, the baseline and alternative drop rules are compared by leave-one-out (LOO) prediction when the alternative retains fewer points. Each usable point is held out in turn and predicted from a fit on the others, with the corresponding retained-point count subject to \code{min_keep}. The alternative rule is accepted only if its median absolute LOO error is less than \code{(1 - delta)} times the baseline median. Otherwise the baseline rule is used. With the default \code{max_drop = 2}, these are the one-drop and two-drop rules; the alternative is not considered if it would retain no fewer points than the baseline.
 #'
 #' The tolerance for each point is \code{threshold * nearest_gap}, where \code{nearest_gap} is the time distance to the nearest other usable point. A point is an outlier when its \code{outlier_ratio} exceeds 1.
 #'
 #' The \code{combine} argument sets how the two checks are merged. With \code{"intersect"}, a point must be flagged by both checks. With \code{"union"}, it needs to be flagged by either check. The score used to rank candidates is \code{pmin(outlier_ratio, rate_ratio)} for \code{"intersect"} and \code{pmax(outlier_ratio, rate_ratio)} for \code{"union"}.
 #'
-#' To limit over-flagging, at most one point is flagged when \code{m < min_rows_full}, and at most two when \code{m >= min_rows_full}. When more candidates exceed the limit, the points with the highest deviance scores are kept.
+#' To limit over-flagging, at most one point is flagged when \code{m < min_rows_full}, and at most two when \code{m >= min_rows_full}. When more candidates exceed the limit, the points with the highest combined scores are kept.
 #'
 #' If there are fewer than two usable rows, or if \code{combine = "intersect"} and no adjacent step reaches the threshold, the function returns the data with an all-\code{FALSE} flag column and no further checks are run.
 #'
@@ -34,24 +34,24 @@
 #'
 #' @param combine Character. Either \code{"intersect"} (default) or \code{"union"}. See Details.
 #'
-#' @param max_drop Integer. Maximum number of points the robust fit may drop. The default is \code{2}. Used only in the full-sample branch.
+#' @param max_drop Integer. Maximum number of points the alternative robust fit may drop; the baseline fit drops up to one point (or \code{max_drop} if smaller). Fits retain at least \code{min_keep} points. The default is \code{2}. Used only in the full-sample branch.
 #'
 #' @param min_keep Integer. Minimum number of points used in the robust line fit. The default is \code{3}.
 #'
-#' @param delta Numeric. Required relative improvement in median LOO error for accepting the two-drop rule over the one-drop rule. For example, \code{0.10} requires the two-drop median to be at least 10 percent lower. The default is \code{0.10}. Used only in the full-sample branch.
+#' @param delta Numeric. Required relative improvement in median LOO error for accepting the alternative drop rule over the baseline rule. For example, \code{0.10} requires the alternative median to be at least 10 percent lower. The default is \code{0.10}. Used only in the full-sample branch.
 #'
-#' @param min_rows_full Integer. Number of usable rows needed for the full-sample branch, which allows a two-drop comparison and up to two flags. The default is \code{5}.
+#' @param min_rows_full Integer. Number of usable rows needed for the full-sample branch, which may compare drop rules and allows up to two flags. The default is \code{5}.
 #'
 #' @param max_subsets Integer. Maximum number of subsets enumerated exactly when fitting the robust line. Above this limit, subsets are sampled. The default is \code{20000}.
 #'
 #' @return The input data frame, with \code{flag_col} added or replaced. It is a logical vector aligned with the rows of \code{df}, where \code{TRUE} marks a flagged observation. Rows with missing time or value are never flagged.
 #'
-#' The data frame carries an attribute \code{"flag_info"}, a list with the following elements:
+#' When the outlier checks run, the data frame carries an attribute \code{"flag_info"}, a list with the following elements:
 #'    - \code{method}: \code{"pairwise"} for small samples or \code{"lts"} for full samples.
 #'    - \code{small_sample}: logical, \code{TRUE} when \code{m < min_rows_full}.
 #'    - \code{h_used}: the number of points retained in the robust fit, or \code{NA} for small samples.
-#'    - \code{two_drop_considered}: logical, whether the two-drop rule was compared by LOO.
-#'    - \code{loo}: \code{NULL} if no comparison was run, otherwise a list with \code{cv_one_drop}, \code{cv_two_drop}, and \code{accepted}.
+#'    - \code{two_drop_considered}: logical, whether the alternative drop rule was compared by LOO (a two-drop rule by default).
+#'    - \code{loo}: \code{NULL} if no comparison was run, otherwise a list with \code{cv_one_drop}, \code{cv_two_drop}, and \code{accepted}. The second CV value is for the alternative rule, which is a two-drop rule by default.
 #'    - \code{outlier_ratio}: a numeric vector aligned with the rows of \code{df}, with \code{NA} for rows that were not usable.
 #'
 
