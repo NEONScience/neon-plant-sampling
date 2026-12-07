@@ -108,10 +108,13 @@ predictStemDiameter <- function(flaggedData) {
     dplyr::arrange(year,
                    .by_group = TRUE) %>%
     dplyr::group_modify(~ flagTimeseriesOutliers(df = .x,
+                                                 threshold = 3.5,
+                                                 delta = 0.1,
                                                  flag_col = "diameterFlag",
                                                  combine = "intersect",
                                                  max_drop = 2,
-                                                 min_keep = 3)) %>%
+                                                 min_keep = 3,
+                                                 min_rows_full = 5)) %>%
     dplyr::relocate("diameterFlag", .before = "incrementFlag") %>%
     dplyr::relocate("individualID", .before = "liveDeadStatus")
   
