@@ -1,5 +1,8 @@
 ### Dev scratchpad for timeseries outlier detection ###############################################################
 
+
+
+
 #--> This version used LOO with only 3 points when m = 5 (number of input rows in the group) which removes the "robustness" 
 #--> Outcome was that an initial anomalously high value was kept and should not have been
 #--> Fix: function should use only pairwise comparisons and avoids LOO and ltsFit when m (number of rows) < min_rows_full (5).

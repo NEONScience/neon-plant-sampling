@@ -1,7 +1,9 @@
 #' @title Flag outliers in relatively short stemDiameter time-series in NEON VST data
 #'
 #' @description
-#' Flags points in a short time series that both deviate from a robust linear trend and change faster than a threshold rate. Samples with fewer than three usable observations are never flagged.
+#' Flags rows whose stem diameter departs from a robust trend line by more than the change the time gap allows. Rows are sorted by time, and the function applies a rate check, an outlier check, and a flag cap. Series with fewer than \code{min_rows_full} usable rows use a separate pairwise rule. 
+#'
+#' The function is intentionally conservative. It is designed to identify rows that are very likely to need correction, not every row that looks unusual. A row that is not flagged is not verified as correct. It may still be an error that falls below the flagging thresholds. Results from this function are typically compared with the output of \code{flagDiameterIncrements}, which identifies a wider set of rows for investigation. Where the two flags disagree, the row should be reviewed manually.
 #'
 #' @details
 #' The function works in four steps:
