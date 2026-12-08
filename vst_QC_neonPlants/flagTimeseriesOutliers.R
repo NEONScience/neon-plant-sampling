@@ -173,16 +173,40 @@ flagTimeseriesOutliers <- function(df,
     err
   }
   
-  # Pairwise steepness for small samples: each row's smallest ratio to any other row
+  
   pairwise_stage <- function() {
-    pair_ratio <- abs(outer(v, v, "-")) / (abs(outer(t, t, "-")) * threshold)
-    diag(pair_ratio) <- Inf
-    ratio <- apply(pair_ratio, 1, min)
-    ratio[is.na(ratio)] <- 0   # identical times and values: no evidence of a step
-    flag <- ratio > 1
-    if (m < 3) flag <- rep(FALSE, m)   # two rows cannot say which one is wrong
+    # Ratio of each step between time-adjacent rows (above 1 means steeper than threshold)
+    step <- abs(diff(v)) / (diff(t) * threshold)
+    step[is.nan(step)] <- 0   # identical times and values: no evidence of a step
+    
+    # Each row's smallest ratio to its neighbour(s), used for reporting and the cap score
+    ratio <- pmin(c(Inf, step), c(step, Inf))
+    
+    # Candidates: rows with at least one steep adjacent step
+    any_step <- pmax(c(0, step), c(step, 0)) > 1
+    cand <- which(any_step)
+    
+    # Worst adjacent rate left after removing row k (removal bridges the gap)
+    worst_after <- function(k) {
+      tt <- t[-k]
+      vv <- v[-k]
+      if (length(tt) < 2) return(0)
+      rates <- abs(diff(vv)) / diff(tt)
+      rates[is.nan(rates)] <- 0   # duplicate times with identical values
+      max(rates)
+    }
+    
+    # Flag only the best candidate, and only if removing it leaves a series within threshold
+    flag <- rep(FALSE, m)
+    if (m >= 3 && length(cand) > 0) {
+      scores <- vapply(cand, worst_after, numeric(1))
+      best_pos <- which.min(scores)   # ties go to the earlier row
+      if (scores[best_pos] <= threshold) flag[cand[best_pos]] <- TRUE
+    }
+    
     list(flag = flag, ratio = ratio)
   }
+  
   
   ##  Stage 2: outlier flag, chosen by sample size
   
@@ -193,14 +217,18 @@ flagTimeseriesOutliers <- function(df,
   
   if (small_sample) {
     res <- pairwise_stage()
-    flag_outlier <- res$flag
+    flag_sorted <- res$flag        # winner already chosen; combine and cap do not apply
     outlier_ratio <- res$ratio
   } else {
     ##  Choose between the one-drop and two-drop rules
     drop_base <- min(1, max_drop)
     h_base <- max(min_keep, m - drop_base)
     h_alt <- max(min_keep, m - max_drop)
-    two_drop_considered <- h_alt < h_base
+    
+    # At m == min_rows_full, both rules would train on min_keep points, so LOO is skipped
+    if (m > min_rows_full) {
+      two_drop_considered <- h_alt < h_base
+    }
     
     h_use <- h_base
     
@@ -215,29 +243,30 @@ flagTimeseriesOutliers <- function(df,
     res <- outlier_stage(h_use)
     flag_outlier <- res$flag
     outlier_ratio <- res$ratio
+    
+    ##  Combine the two checks
+    flag_sorted <- if (combine == "intersect") {
+      flag_rate & flag_outlier
+    } else {
+      flag_rate | flag_outlier
+    }
+    
+    ##  Cap at two flags for m >= min_rows_full
+    cand <- which(flag_sorted)
+    if (length(cand) > 2) {
+      if (combine == "intersect") {
+        score <- pmin(outlier_ratio, rate_ratio)
+        keep <- cand[order(score[cand], decreasing = TRUE)][1:2]
+      } else {
+        # Union: rows that fail the outlier test rank first, then by outlier_ratio,
+        # with rate_ratio only as a tie-breaker
+        keep <- cand[order(!flag_outlier[cand], -outlier_ratio[cand], -rate_ratio[cand])][1:2]
+      }
+      flag_sorted <- rep(FALSE, m)
+      flag_sorted[keep] <- TRUE
+    }
   }
   
-  ##  Combine the two checks
-  flag_sorted <- if (combine == "intersect") {
-    flag_rate & flag_outlier
-  } else {
-    flag_rate | flag_outlier
-  }
-  
-  ##  Cap flags: 1 below min_rows_full, 2 at or above it
-  score <- if (combine == "intersect") {
-    pmin(outlier_ratio, rate_ratio)
-  } else {
-    pmax(outlier_ratio, rate_ratio)
-  }
-  
-  max_flags <- if (m >= min_rows_full) 2L else 1L
-  cand <- which(flag_sorted)
-  if (length(cand) > max_flags) {
-    keep <- cand[order(score[cand], decreasing = TRUE)][seq_len(max_flags)]
-    flag_sorted <- rep(FALSE, m)
-    flag_sorted[keep] <- TRUE
-  }
   
   ##  Map results back to the original row order
   flags_out[ord] <- flag_sorted

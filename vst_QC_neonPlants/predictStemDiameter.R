@@ -31,6 +31,8 @@ predictStemDiameter <- function(flaggedData) {
   
   
   ### Filter to individualIDs with all liveDeadStatus == "live" or individuals with mortality that show a "clean" transition
+  #--> Note: growthForm logic below allows a single transition from "single bole tree" to "multi-bole tree" for any row i; other growthForm transitions cause all rows for the individualID to be filtered out, as stemDiameter prediction is unreliable.
+  
   flaggedDF <- flaggedDF %>%
     dplyr::group_by(individualID) %>%
     dplyr::arrange(year, .by_group = TRUE) %>%
@@ -46,17 +48,28 @@ predictStemDiameter <- function(flaggedData) {
       allLive <- length(s) > 0 && all(s == "live")
       
       #   Determine when there is a single "live" to "dead" transition
-      cleanLiveDead <- any(.x$transitionStatus == "mortality", na.rm = TRUE) && 
+      cleanLiveDead <- any(.x$transitionStatus == "mortality", na.rm = TRUE) &&
         length(changes) == 1 &&
         s[changes] == "live" &&
         s[changes + 1] == "dead"
       
-      #   Remove NAs from growthForm and determine when exactly one unique value remains
+      #   Remove NAs from growthForm and find positions where growthForm changes between consecutive non-NA records
       gf <- .x$growthForm[!is.na(.x$growthForm)]
+      gfChanges <- which(head(gf, -1) != tail(gf, -1))
+      
+      #   Determine when exactly one unique growthForm value remains
       singleGrowthForm <- length(unique(gf)) == 1
       
-      #   Retain those groups meeting criteria and with a minimum of 3 stemDiameters (need 2 remaining once flagged stemDiam removed)
-      if (isTRUE(allLive || cleanLiveDead) && singleGrowthForm) {
+      #   Determine when there is exactly one transition from "single bole tree" to "multi-bole tree"
+      boleTransition <- length(gfChanges) == 1 &&
+        gf[gfChanges] == "single bole tree" &&
+        gf[gfChanges + 1] == "multi-bole tree"
+      
+      #   Growth form is acceptable if it is constant or has the single allowed bole transition
+      growthOK <- singleGrowthForm || boleTransition
+      
+      #   Retain those groups meeting criteria
+      if (isTRUE((allLive || cleanLiveDead) && growthOK)) {
         .x
       } else {
         .x[0, ]
@@ -170,9 +183,9 @@ predictStemDiameter <- function(flaggedData) {
                   -"modelInputStemDiameter",
                   -"estimatedYears",
                   -"recruitFlag",
-                  -c("changedMeasurementLocation":"dataEntryRecordID")) #%>%
+                  -c("changedMeasurementLocation":"dataEntryRecordID")) %>%
     
-    #dplyr::filter(diameterFlag == TRUE)
+    dplyr::filter(diameterFlag == TRUE)
   
   return(flaggedDF)
   

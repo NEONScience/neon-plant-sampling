@@ -39,10 +39,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D01{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD01BART <- predictStemDiameter(flaggedDF)
@@ -50,6 +46,10 @@ corrD01BART <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD01BART %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D01{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  HARV site
@@ -61,10 +61,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D01{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD01HARV <- predictStemDiameter(flaggedDF)
@@ -72,6 +68,10 @@ corrD01HARV <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD01HARV %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Only single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D01{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 
@@ -90,14 +90,14 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D02{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD02BLAN <- predictStemDiameter(flaggedDF)
 #--> Zero corrected records
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D02{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  SCBI site
@@ -109,10 +109,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D02{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Check flagged output for corrections
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD02SCBI <- predictStemDiameter(flaggedDF)
@@ -120,6 +116,10 @@ corrD02SCBI <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD02SCBI %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Two corrections for NEON.PLA.D02.SCBI.02265, both look legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D02{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  SERC site
@@ -131,10 +131,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D02{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Check flagged output for corrections
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD02SERC <- predictStemDiameter(flaggedDF)
@@ -142,6 +138,10 @@ corrD02SERC <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD02SERC %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> 2 corrections for NEON.PLA.D02.SERC.05685, both legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D02{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 
@@ -161,14 +161,14 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput,
                                         plotSubset = "distributed")
 
+#   Check flagged output for corrections
+flaggedDF <- prodOut$vst_ANPP_flagged
+#--> Nothing flagged
+
 #   Write out dupes identified by estimateWoodProd
 write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D03{theSite}.csv"), 
           row.names = FALSE, fileEncoding = "UTF-8")
 #--> No tree duplicates
-
-#   Check flagged output for corrections
-flaggedDF <- prodOut$vst_ANPP_flagged
-#--> Nothing flagged
 
 
 ##  JERC site
@@ -180,10 +180,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D03{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Check flagged output for corrections
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD03JERC <- predictStemDiameter(flaggedDF)
@@ -191,6 +187,10 @@ corrD03JERC <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD03JERC %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D03{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  OSBS site
@@ -202,10 +202,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D03{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Check flagged output for corrections
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD03OSBS <- predictStemDiameter(flaggedDF)
@@ -213,6 +209,10 @@ corrD03OSBS <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD03OSBS %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> NEON.PLA.D03.OSBS.02511 has two corrections, both legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D03{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 
@@ -231,10 +231,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D04{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD04GUAN <- predictStemDiameter(flaggedDF)
@@ -242,6 +238,10 @@ corrD04GUAN <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD04GUAN %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D04{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  LAJA site
@@ -254,15 +254,15 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput,
                                         plotSubset = "distributed")
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D04{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-#--> No tree dupes
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD04LAJA <- predictStemDiameter(flaggedDF)
 #--> Single corrected individualID, legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D04{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
+#--> No tree dupes
 
 
 
@@ -281,10 +281,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D05{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD05STEI <- predictStemDiameter(flaggedDF)
@@ -292,6 +288,10 @@ corrD05STEI <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD05STEI %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D05{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  TREE site
@@ -303,10 +303,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D05{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD05TREE <- predictStemDiameter(flaggedDF)
@@ -314,6 +310,10 @@ corrD05TREE <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD05TREE %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> NEON.PLA.D05.TREE.00047 with 2 corrections, both legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D05{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  UNDE site
@@ -325,10 +325,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D05{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD05UNDE <- predictStemDiameter(flaggedDF)
@@ -336,6 +332,10 @@ corrD05UNDE <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD05UNDE %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D05{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 
@@ -366,14 +366,14 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput,
                                         plotSubset = "towerAll")
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D06{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD06KONZ <- predictStemDiameter(flaggedDF)
-#--> Single individualID corrected; very ambiguous whether point 1 or 2 should be corrected, algorithm chose 1
+#--> Single individualID corrected; very ambiguous whether point 1 or 2 should be corrected, algorithm chose 1 --> okay with this
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D06{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  UKFS site
@@ -385,10 +385,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D06{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD06UKFS <- predictStemDiameter(flaggedDF)
@@ -396,6 +392,10 @@ corrD06UKFS <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD06UKFS %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> NEON.PLA.D06.UKFS.02447 has 2 corrections, both legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D06{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 
@@ -414,10 +414,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D07{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD07GRSM <- predictStemDiameter(flaggedDF)
@@ -425,6 +421,10 @@ corrD07GRSM <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD07GRSM %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D07{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  MLBS site
@@ -436,10 +436,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D07{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD07MLBS <- predictStemDiameter(flaggedDF)
@@ -447,6 +443,10 @@ corrD07MLBS <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD07MLBS %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> Single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D07{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  ORNL site
@@ -458,10 +458,6 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D07{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD07ORNL <- predictStemDiameter(flaggedDF)
@@ -469,6 +465,10 @@ corrD07ORNL <- predictStemDiameter(flaggedDF)
 #   Count number of corrections per individualID
 corrCount <- corrD07ORNL %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
 #--> NEON.PLA.D07.ORNL.03000 has 2 corrections, both legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D07{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 
@@ -487,17 +487,19 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D08{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD08DELA <- predictStemDiameter(flaggedDF)
 #--> NEON.PLA.D08.DELA.04947 only flagged at 61.6 cm; relatively low initial measurement combined with high year 2 measurement means year 2 not flagged
-#--> Generally the updated approach is slightly more conservative than just looking at rates alone
+    # Generally the robust outlier detection logic is slightly more conservative than just looking at rates alone
 
-#--> Begin again running all data through most recent iteration of flagTimeseriesOutliers
+#   Count number of corrections per individualID
+corrCount <- corrD08DELA %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> NEON.PLA.D08.DELA.04522 has 2 corrections, both legit.
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D08{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  LENO site
@@ -509,13 +511,17 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D08{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD08LENO <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD08LENO %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> NEON.PLA.D08.LENO.08740 has 2 corrections, both legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D08{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  TALL site
@@ -527,13 +533,17 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D08{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD08TALL <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD08TALL %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Single correction per individualID
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D08{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 
@@ -563,13 +573,17 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D10{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD10RMNP <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD10RMNP %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> Single correction per individualID, all legit
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D10{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  STER site
@@ -599,13 +613,17 @@ tempInput <- list(vst_perplotperyear = tempPP, vst_mappingandtagging = tempMap, 
 
 prodOut <- neonPlants::estimateWoodProd(inputDataList = tempInput)
 
-#   Write out dupes identified by estimateWoodProd
-write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D11{theSite}.csv"), 
-          row.names = FALSE, fileEncoding = "UTF-8")
-
 #   Identify and correct flagged stemDiameters from estimateWoodProd
 flaggedDF <- prodOut$vst_ANPP_flagged
 corrD11CLBJ <- predictStemDiameter(flaggedDF)
+
+#   Count number of corrections per individualID
+corrCount <- corrD11CLBJ %>% dplyr::group_by(individualID) %>% dplyr::summarise(count = n())
+#--> No corrections possible --> weird, investigate further................................................................................
+
+#   Write out dupes identified by estimateWoodProd
+write.csv(prodOut$vst_ANPP_duplicates, file = glue::glue("~/Desktop/vst_ANPP_treedupes_D11{theSite}.csv"), 
+          row.names = FALSE, fileEncoding = "UTF-8")
 
 
 ##  OAES site
